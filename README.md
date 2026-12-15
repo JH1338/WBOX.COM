@@ -19,25 +19,33 @@ data/users.json   所有 WBOX 账号数据（单个 JSON）
 
 ## 加一张游戏卡片
 
-在 `index.html` 的 `#games` 里复制一个 `.game` 块，改封面图、标题、`meta` 版本行，按钮指向新下载链接即可：
+游戏库是 JS 渲染的，只改 `index.html` 里的 `GAMES` 数组，加一行就多一张卡：
 
-```html
-<div class="game reveal">
-  <div class="cover"><img src="assets/xxx.png" alt=""><span class="tag">已上架</span></div>
-  <div class="body">
-    <h3>游戏名</h3>
-    <div class="meta">v1.0 · Windows</div>
-    <div class="desc">一句话介绍</div>
-    <div class="act"><a class="btn primary sm" href="下载链接">下载</a></div>
-  </div>
-</div>
+```js
+{ title: '游戏名', meta: '版本 / 体积', desc: '一句话介绍',
+  tag: '标签', mono: '封面大字', c1: '#主色', c2: '#底色',
+  url: 'https://下载链接' },
 ```
 
-占位的 `.slot` 块就是「待上架」坑位，上线时删掉、换成 `.game` 即可。
+- `mono` + `c1` / `c2`：自动生成渐变封面（不用准备图片）。
+- 想用真封面，改成 `img: 'assets/xxx.png'`，并去掉 `mono` / `c1` / `c2`。
+- `url` 就是下载跳转地址，点卡片上的「下载」先弹 3 秒倒计时，再新标签页打开。
 
-## 下载
+数组最后会自动追加一张「待上架」占位卡，不用手动加。
 
-`index.html` 里的 `const DL_URL` 是 Minecraft C++ 版的网盘地址（Buzzheavier），点下载会先弹 3 秒倒计时遮罩再跳转。换链接改这一处，另外页脚还有一条同样的链接。
+## 已上架的下载链接
+
+| 游戏 | 网盘 |
+|---|---|
+| WBox Minecraft C++ 版 | buzzheavier.com/jmxaou62ltk1 |
+| GTA V 22GB | buzzheavier.com/gay0rakzbzyk |
+| GTA V 40GB | buzzheavier.com/w6gqiq80wacf |
+| FIFA 25 | gofile.io/d/X63yOk |
+| Minecraft Dungeons OPTI | gofile.io/d/X84Xk0 |
+| 荒野大镖客：救赎 | gofile.io/d/8YODzt |
+| 极限竞速：地平线 5 | gofile.io/d/eVupkr |
+| 极限竞速：地平线 4 | 1fichier.com/?m7e103bpg5hh76fzhppg |
+| 堡垒之夜 轻量版 | gofile.io/d/zfEcQx |
 
 ## WBOX 账号
 

@@ -74,6 +74,9 @@ h2.sec small{font-size:12px;letter-spacing:.16em;color:var(--cyan);font-weight:5
 .game:hover{transform:translateY(-5px);border-color:rgba(18,177,67,.5);box-shadow:0 26px 60px -34px rgba(18,177,67,.7)}
 .game .cover{aspect-ratio:16/10;overflow:hidden;position:relative}
 .game .cover img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+.game .cover.tint{display:grid;place-items:center;background:linear-gradient(150deg,var(--c1),var(--c2))}
+.game .cover.tint::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px);background-size:14px 14px;opacity:.5}
+.game .mono{position:relative;font:900 44px/1 "Arial Black",Arial,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.94);text-shadow:0 6px 24px rgba(0,0,0,.45);padding:0 16px;text-align:center}
 .game:hover .cover img{transform:scale(1.06)}
 .game .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(8,12,19,.92))}
 .game .tag{position:absolute;left:12px;top:12px;z-index:2;font-size:11px;padding:4px 10px;border-radius:8px;background:rgba(6,10,16,.72);border:1px solid rgba(18,177,67,.5);color:#9bf0b6;backdrop-filter:blur(8px)}
@@ -197,7 +200,7 @@ footer{border-top:1px solid var(--line);background:rgba(4,6,10,.7);padding:46px 
       <a href="#account" class="btn ghost">创建 WBOX 账号</a>
     </div>
     <div class="badges">
-      <span class="badge"><span class="dot"></span>1 款已上架</span>
+      <span class="badge"><span class="dot"></span>9 款已上架</span>
       <span class="badge">全部项目通用账号</span>
       <span class="badge">GitHub Pages 托管</span>
     </div>
@@ -208,32 +211,10 @@ footer{border-top:1px solid var(--line);background:rgba(4,6,10,.7);padding:46px 
 <section id="games" style="padding-top:0">
   <div class="reveal">
     <h2 class="sec"><small>GAME LIBRARY</small>游戏库</h2>
-    <p class="lead">每张卡片都是一个可上架的坑位，后面加新游戏直接补进网格就行。</p>
+    <p class="lead">点下载会跳转到对应网盘，链接来自团队整理的游戏清单。</p>
   </div>
 
-  <div class="games">
-    <div class="game reveal">
-      <div class="cover"><img src="assets/hero.png" alt="WBox Minecraft C++ 版"><span class="tag">已上架 · 内测</span></div>
-      <div class="body">
-        <h3>WBox Minecraft C++ 版</h3>
-        <div class="meta">v0.1.0-alpha · Windows 64 位</div>
-        <div class="desc">C++ 重写渲染内核，低配机器也能跑。</div>
-        <div class="act"><button class="btn primary sm" id="dlBtn">下载</button></div>
-      </div>
-    </div>
-
-    <div class="slot reveal">
-      <div class="plus">+</div>
-      <h3>待上架游戏</h3>
-      <p>这个位置留给下一款 WBOX 作品</p>
-    </div>
-
-    <div class="slot reveal">
-      <div class="plus">+</div>
-      <h3>待上架游戏</h3>
-      <p>新增卡片不用改布局，复制一张即可</p>
-    </div>
-  </div>
+  <div class="games" id="gamesGrid"></div>
 </section>
 
 <!-- ===== 账号 ===== -->
@@ -356,6 +337,46 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const DL_URL = 'https://buzzheavier.com/jmxaou62ltk1';
 
+/* ===== 游戏库数据：加游戏只改这里 ===== */
+const GAMES = [
+  { title: 'WBox Minecraft C++ 版', meta: 'v0.1.0-alpha · Windows 64 位', desc: 'C++ 重写渲染内核，低配机器也能跑。', tag: '已上架 · 内测', img: 'assets/hero.png', url: DL_URL },
+  { title: 'GTA V', meta: '22 GB · 完整版', desc: '洛圣都开放世界，整合版免安装。', tag: '热门', mono: 'GTA V', c1: '#2b6cb0', c2: '#0b1a2e', url: 'https://buzzheavier.com/gay0rakzbzyk' },
+  { title: 'GTA V', meta: '40 GB · 高画质版', desc: '含高清材质，体积更大，画质更足。', tag: '高画质', mono: 'GTA V', c1: '#b7791f', c2: '#1a1206', url: 'https://buzzheavier.com/w6gqiq80wacf' },
+  { title: 'FIFA 25', meta: 'PC · 完整版', desc: '足球年货，生涯模式与联机都在。', tag: '运动', mono: 'FIFA 25', c1: '#276749', c2: '#07160f', url: 'https://gofile.io/d/X63yOk' },
+  { title: 'Minecraft Dungeons', meta: 'OPTI 优化版', desc: '地牢动作玩法，低配优化更省资源。', tag: '联机', mono: 'DUNGEONS', c1: '#6b46c1', c2: '#150a24', url: 'https://gofile.io/d/X84Xk0' },
+  { title: '荒野大镖客：救赎', meta: '救赎 1 · 光版', desc: '西部开放世界，剧情与枪战经典。', tag: '剧情', mono: 'RDR', c1: '#9c4221', c2: '#1c0b05', url: 'https://gofile.io/d/8YODzt' },
+  { title: '极限竞速：地平线 5', meta: 'PC · 完整版', desc: '墨西哥公路狂飙，季节赛事全开。', tag: '赛车', mono: 'FH5', c1: '#0e7490', c2: '#04161c', url: 'https://gofile.io/d/eVupkr' },
+  { title: '极限竞速：地平线 4', meta: 'PC · 完整版', desc: '英国四季赛道，低配更友好的一作。', tag: '赛车', mono: 'FH4', c1: '#1d4ed8', c2: '#050f26', url: 'https://1fichier.com/?m7e103bpg5hh76fzhppg' },
+  { title: '堡垒之夜 轻量版', meta: 'PC · 低配版', desc: '大逃杀缩减体积，老机器更好跑。', tag: '大逃杀', mono: 'FN', c1: '#7c3aed', c2: '#0a0620', url: 'https://gofile.io/d/zfEcQx' }
+];
+
+function renderGames() {
+  const grid = $('#gamesGrid');
+  if (!grid) return;
+  grid.innerHTML = GAMES.map((g, i) => {
+    const cover = g.img
+      ? `<div class="cover"><img src="${g.img}" alt="${g.title}"><span class="tag">${g.tag}</span></div>`
+      : `<div class="cover tint" style="--c1:${g.c1};--c2:${g.c2}"><span class="mono">${g.mono}</span><span class="tag">${g.tag}</span></div>`;
+    return `<div class="game reveal">
+      ${cover}
+      <div class="body">
+        <h3>${g.title}</h3>
+        <div class="meta">${g.meta}</div>
+        <div class="desc">${g.desc}</div>
+        <div class="act"><button class="btn primary sm" data-url="${g.url}">下载</button></div>
+      </div>
+    </div>`;
+  }).join('') + `<div class="slot reveal"><div class="plus">+</div><h3>待上架游戏</h3><p>下一个坑位，随时补进来</p></div>`;
+
+  /* 绑定下载 + 入场动画 */
+  $$('button[data-url]', grid).forEach(btn => btn.addEventListener('click', () => startDownload(btn.dataset.url)));
+  $$('.slot', grid).forEach(s => s.addEventListener('click', () => toast('这个坑位留给下一款 WBOX 游戏')));
+  const io2 = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io2.unobserve(en.target); }
+  }), { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+  $$('.reveal', grid).forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 5) * .05) + 's'; io2.observe(el); });
+}
+
 /* ===== SHA-256（纯 JS，file:// 也可用） ===== */
 (function () {
   const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -476,7 +497,7 @@ $('#loginForm').addEventListener('submit', e => {
 });
 
 $('#logoutBtn').addEventListener('click', () => { session.clear(); renderAccount(); toast('已退出登录'); });
-$('#goDl').addEventListener('click', () => startDownload());
+$('#goDl').addEventListener('click', () => startDownload(DL_URL));
 
 function renderAccount() {
   const s = session.get(), user = s ? db.find(s.username) : null;
@@ -623,7 +644,9 @@ $('#adminToggle').addEventListener('click', () => $('#adminPanel').classList.tog
 /* ===== 下载 ===== */
 const overlay = $('#dlOverlay');
 let cdTimer = null;
-function startDownload() {
+let pendingUrl = DL_URL;
+function startDownload(url) {
+  pendingUrl = url || DL_URL;
   const s = session.get();
   if (s) { const u = db.find(s.username); if (u) { u.downloads = (u.downloads || 0) + 1; u.updatedAt = Date.now(); db.upsert(u); renderAccount(); } }
   overlay.classList.add('on');
@@ -631,14 +654,12 @@ function startDownload() {
   clearInterval(cdTimer);
   cdTimer = setInterval(() => {
     n--;
-    if (n <= 0) { clearInterval(cdTimer); overlay.classList.remove('on'); window.open(DL_URL, '_blank', 'noopener'); return; }
+    if (n <= 0) { clearInterval(cdTimer); overlay.classList.remove('on'); window.open(pendingUrl, '_blank', 'noopener'); return; }
     $('#ringNum').textContent = n;
   }, 900);
 }
-$('#dlBtn').addEventListener('click', startDownload);
-$('#jumpNow').addEventListener('click', () => { clearInterval(cdTimer); overlay.classList.remove('on'); window.open(DL_URL, '_blank', 'noopener'); });
+$('#jumpNow').addEventListener('click', () => { clearInterval(cdTimer); overlay.classList.remove('on'); window.open(pendingUrl, '_blank', 'noopener'); });
 overlay.addEventListener('click', e => { if (e.target === overlay) { clearInterval(cdTimer); overlay.classList.remove('on'); } });
-$$('.slot').forEach(s => s.addEventListener('click', () => toast('这个坑位留给下一款 WBOX 游戏')));
 
 /* ===== 视觉 ===== */
 const header = $('#header');
@@ -676,7 +697,9 @@ $('#burger').addEventListener('click', () => {
 });
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', () => { if (window.innerWidth <= 980) $('#navLinks').style.cssText = ''; }));
 
+renderGames();
 renderAccount();
 </script>
 </body>
 </html>
+
